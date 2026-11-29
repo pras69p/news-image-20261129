@@ -1,0 +1,41 @@
+name: Solve Bounty
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  solve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Download Kit
+        run: |
+          curl -L -o kit.tar.gz https://make.fun/c/news-image-20261129/kit
+          tar -xzf kit.tar.gz
+          echo "=== RULES.txt ===" && cat news-image-20261129-kit/RULES.txt
+          echo "=== All Files ===" && find news-image-20261129-kit -type f
+      
+      - name: Copy image
+        run: |
+          find news-image-20261129-kit -name "*.png" -exec cp {} news_image.png \; 2>/dev/null || true
+          find news-image-20261129-kit -name "*.jpg" -exec cp {} news_image.png \; 2>/dev/null || true
+          ls -la news_image.png 2>/dev/null || echo "No image found"
+      
+      - name: Install deps
+        run: pip install google-generativeai pillow
+      
+      - name: Run Solution
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python main.py
+      
+      - name: Show Result
+        run: cat output.txt
